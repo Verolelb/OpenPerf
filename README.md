@@ -35,8 +35,8 @@ The first time, Windows SmartScreen may warn that the app is not signed. Click *
 - **Network**: download and upload speed, compact graph.
 - **Disks**: every drive with a fill bar, free space and global read/write speed. The disk section has its own **handle**: drag it down to shrink it, or hide it completely. The graphs above grow when you do.
 - **Always on top**: small toggle in the top bar. The choice is saved.
-- **Start with Windows**: a tiny *Startup* button next to the language button adds or removes a Windows logon task, so OpenPerf starts silently when you sign in (no administrator prompt at logon).
-- **Tray icon**: OpenPerf stays in the Windows notification area (bottom right, next to the clock). Click it to show or hide the window. Right-click for *Show / hide* and *Quit*.
+- **Start with Windows**: a tiny *Start with Windows* button next to the language button adds or removes a Windows logon task, so OpenPerf starts silently when you sign in (no administrator prompt at logon).
+- **Tray icon**: OpenPerf stays in the Windows notification area (bottom right, next to the clock). Closing the window with the **X** button hides it to the tray; the app keeps running and measuring. Click the tray icon to show or hide the window. Right-click for *Show / hide* and *Quit* (the only way to really exit).
 - **Fully resizable**: the whole interface — text, graphs and margins — scales proportionally down to a tiny window. The layout never lets text overlap.
 - **Resizable disk section** via its own splitter.
 - **Automatic updates**: on start, OpenPerf checks the [latest GitHub release](../../releases/latest). If a newer version exists, it downloads the new portable exe, replaces the old one and restarts itself.

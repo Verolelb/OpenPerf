@@ -52,7 +52,7 @@ K_MIN = 0.25
 BASE_W, BASE_H = 400.0, 378.0
 DONATE_URL = "https://paypal.me/NicolasDEROUSSEAUX"
 DONATE_LABEL = "Buy me a coffee"
-APP_VERSION = "1.0.8"
+APP_VERSION = "1.0.9"
 AUTO_TASK = "OpenPerf"
 GITHUB_REPO = "Verolelb/OpenPerf"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % GITHUB_REPO
@@ -1153,6 +1153,16 @@ class App:
         except Exception:
             pass
 
+    def on_window_close(self):
+        # Closing the window hides it to the tray; OpenPerf keeps running.
+        if self.tray is not None:
+            try:
+                self.root.withdraw()
+                return
+            except Exception:
+                pass
+        self.on_close()
+
     def on_close(self):
         try:
             self.root.withdraw()
@@ -1905,7 +1915,7 @@ def main():
                      max(90, int(round(K_MIN * BASE_H * dpi))))
     except Exception:
         root.minsize(200, 180)
-    root.protocol("WM_DELETE_WINDOW", app.on_close)
+    root.protocol("WM_DELETE_WINDOW", app.on_window_close)
     apply_dark_titlebar(root)
     try:
         root.attributes("-topmost", app.topmost)
