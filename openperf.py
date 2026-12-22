@@ -52,7 +52,7 @@ K_MIN = 0.25
 BASE_W, BASE_H = 400.0, 378.0
 DONATE_URL = "https://paypal.me/NicolasDEROUSSEAUX"
 DONATE_LABEL = "Buy me a coffee"
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.4"
 GITHUB_REPO = "Verolelb/OpenPerf"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % GITHUB_REPO
 
@@ -803,6 +803,21 @@ def save_config(cfg):
         pass
 
 
+def quit_flag_path():
+    """File written by the installer to ask a running copy to close silently."""
+    return os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")),
+                        "OpenPerf", "quit.flag")
+
+
+def clear_stale_quit_flag():
+    try:
+        p = quit_flag_path()
+        if os.path.exists(p) and time.time() - os.path.getmtime(p) > 5:
+            os.remove(p)
+    except Exception:
+        pass
+
+
 def apply_dark_titlebar(root):
     try:
         root.update_idletasks()
@@ -982,6 +997,13 @@ class App:
         self.draw()
 
     def _tick(self):
+        try:
+            if os.path.exists(quit_flag_path()):
+                # Installer asks us to close quietly before replacing the exe.
+                self.on_close()
+                return
+        except Exception:
+            pass
         while True:
             try:
                 act = self.tray_queue.get_nowait()
@@ -1750,6 +1772,7 @@ def set_lang(lang):
 
 def main():
     hide_own_console()
+    clear_stale_quit_flag()
     cli_lang = False
     for i, a in enumerate(sys.argv):
         if a == "--lang" and i + 1 < len(sys.argv) and sys.argv[i + 1] in STRINGS:

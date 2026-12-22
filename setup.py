@@ -6,10 +6,11 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 import winreg
 
 APP_NAME = "OpenPerf"
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 
 MESSAGES = {
     "fr": {
@@ -29,6 +30,7 @@ MESSAGES = {
         "already": "%s est déjà installé. Remplacer la version existante ?",
         "error": "Erreur pendant l'installation :",
         "uac_note": "OpenPerf demande l'autorisation administrateur au démarrage pour lire la température du CPU.",
+        "close_fail": "%s est en cours d'exécution et n'a pas pu être fermé. Fermez-le, puis réessayez.",
     },
     "en": {
         "title": "%s %s Setup",
@@ -47,6 +49,7 @@ MESSAGES = {
         "already": "%s is already installed. Replace the existing version?",
         "error": "Setup failed:",
         "uac_note": "OpenPerf asks for administrator rights on start to read the CPU temperature.",
+        "close_fail": "%s is running and could not be closed. Close it, then try again.",
     },
     "de": {
         "title": "Installation von %s %s",
@@ -65,6 +68,7 @@ MESSAGES = {
         "already": "%s ist bereits installiert. Vorhandene Version ersetzen?",
         "error": "Fehler bei der Installation:",
         "uac_note": "OpenPerf fordert beim Start Administratorrechte an, um die CPU-Temperatur zu lesen.",
+        "close_fail": "%s läuft noch und konnte nicht geschlossen werden. Schließen Sie es und versuchen Sie es erneut.",
     },
     "es": {
         "title": "Instalación de %s %s",
@@ -83,6 +87,7 @@ MESSAGES = {
         "already": "%s ya está instalado. ¿Reemplazar la versión existente?",
         "error": "Error durante la instalación:",
         "uac_note": "OpenPerf pide permisos de administrador al inicio para leer la temperatura de la CPU.",
+        "close_fail": "%s está en ejecución y no se pudo cerrar. Ciérrelo e inténtelo de nuevo.",
     },
     "it": {
         "title": "Installazione di %s %s",
@@ -101,6 +106,7 @@ MESSAGES = {
         "already": "%s è già installato. Sostituire la versione esistente?",
         "error": "Errore durante l'installazione:",
         "uac_note": "OpenPerf chiede i privilegi di amministratore all'avvio per leggere la temperatura della CPU.",
+        "close_fail": "%s è in esecuzione e non è stato possibile chiuderlo. Chiudilo e riprova.",
     },
     "pl": {
         "title": "Instalacja %s %s",
@@ -119,6 +125,7 @@ MESSAGES = {
         "already": "%s jest już zainstalowany. Zastąpić istniejącą wersję?",
         "error": "Błąd podczas instalacji:",
         "uac_note": "OpenPerf prosi o uprawnienia administratora przy starcie, aby odczytać temperaturę CPU.",
+        "close_fail": "%s jest uruchomiony i nie można go zamknąć. Zamknij go i spróbuj ponownie.",
     },
     "ru": {
         "title": "Установка %s %s",
@@ -137,6 +144,7 @@ MESSAGES = {
         "already": "%s уже установлен. Заменить существующую версию?",
         "error": "Ошибка установки:",
         "uac_note": "OpenPerf запрашивает права администратора при запуске для чтения температуры CPU.",
+        "close_fail": "%s запущен, и его не удалось закрыть. Закройте его и повторите попытку.",
     },
     "zh": {
         "title": "安装 %s %s",
@@ -155,6 +163,7 @@ MESSAGES = {
         "already": "%s 已安装。是否替换现有版本？",
         "error": "安装出错：",
         "uac_note": "OpenPerf 启动时会请求管理员权限，以读取 CPU 温度。",
+        "close_fail": "%s 正在运行，无法关闭。请先关闭它，然后重试。",
     },
     "pt": {
         "title": "Instalação do %s %s",
@@ -173,6 +182,7 @@ MESSAGES = {
         "already": "%s já está instalado. Substituir a versão existente?",
         "error": "Erro durante a instalação:",
         "uac_note": "O OpenPerf pede direitos de administrador ao iniciar para ler a temperatura da CPU.",
+        "close_fail": "%s está em execução e não foi possível fechá-lo. Feche-o e tente novamente.",
     },
     "nl": {
         "title": "Installatie van %s %s",
@@ -191,6 +201,7 @@ MESSAGES = {
         "already": "%s is al geïnstalleerd. Bestaande versie vervangen?",
         "error": "Fout tijdens de installatie:",
         "uac_note": "OpenPerf vraagt bij het starten administratorrechten om de CPU-temperatuur te lezen.",
+        "close_fail": "%s is actief en kon niet worden gesloten. Sluit het en probeer het opnieuw.",
     },
     "ja": {
         "title": "%s %s のインストール",
@@ -209,6 +220,7 @@ MESSAGES = {
         "already": "%s は既にインストールされています。既存のバージョンを置き換えますか？",
         "error": "インストールエラー:",
         "uac_note": "OpenPerf は CPU 温度を読み取るため、起動時に管理者権限を要求します。",
+        "close_fail": "%s は実行中で、閉じることができませんでした。閉じてからもう一度お試しください。",
     },
 }
 
@@ -236,6 +248,102 @@ def resource_path(name):
 def install_dir():
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
     return os.path.join(base, "Programs", APP_NAME)
+
+
+def quit_flag_path():
+    base = os.environ.get("APPDATA", os.path.expanduser("~"))
+    return os.path.join(base, APP_NAME, "quit.flag")
+
+
+def is_running(path):
+    """True when the exe file is locked by a running process."""
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path, "r+b"):
+            return False
+    except OSError:
+        return True
+
+
+def _pids_for(target):
+    """Process ids whose image path is target."""
+    pids = []
+    try:
+        k32 = ctypes.windll.kernel32
+
+        class PROCESSENTRY32W(ctypes.Structure):
+            _fields_ = [
+                ("dwSize", ctypes.c_uint32), ("cntUsage", ctypes.c_uint32),
+                ("th32ProcessID", ctypes.c_uint32), ("th32DefaultHeapID", ctypes.c_void_p),
+                ("th32ModuleID", ctypes.c_uint32), ("cntThreads", ctypes.c_uint32),
+                ("th32ParentProcessID", ctypes.c_uint32), ("pcPriClassBase", ctypes.c_int32),
+                ("dwFlags", ctypes.c_uint32), ("szExeFile", ctypes.c_wchar * 260),
+            ]
+
+        want = os.path.normcase(os.path.abspath(target))
+        snap = k32.CreateToolhelp32Snapshot(0x2, 0)
+        if snap == ctypes.c_void_p(-1).value or not snap:
+            return pids
+        try:
+            entry = PROCESSENTRY32W()
+            entry.dwSize = ctypes.sizeof(entry)
+            ok = k32.Process32FirstW(snap, ctypes.byref(entry))
+            while ok:
+                if entry.szExeFile.lower() == (APP_NAME + ".exe").lower():
+                    h = k32.OpenProcess(0x1000, False, entry.th32ProcessID)
+                    if h:
+                        try:
+                            buf = ctypes.create_unicode_buffer(1024)
+                            size = ctypes.c_uint32(1024)
+                            if k32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
+                                if os.path.normcase(buf.value) == want:
+                                    pids.append(int(entry.th32ProcessID))
+                        finally:
+                            k32.CloseHandle(h)
+                ok = k32.Process32NextW(snap, ctypes.byref(entry))
+        finally:
+            k32.CloseHandle(snap)
+    except Exception:
+        pass
+    return pids
+
+
+def close_running(target):
+    """Silently close a running OpenPerf before replacing its exe.
+
+    The app watches quit.flag and exits on its own, so it saves its settings
+    and no window or prompt is shown. As a fallback, end the process.
+    """
+    if not is_running(target):
+        return True
+    flag = quit_flag_path()
+    try:
+        os.makedirs(os.path.dirname(flag), exist_ok=True)
+        with open(flag, "w", encoding="utf-8") as f:
+            f.write("quit")
+    except Exception:
+        pass
+    try:
+        deadline = time.time() + 5.0
+        while time.time() < deadline:
+            time.sleep(0.12)
+            if not is_running(target):
+                return True
+        for pid in _pids_for(target):
+            subprocess.run(["taskkill", "/F", "/PID", str(pid)],
+                           capture_output=True, creationflags=0x08000000)
+        deadline = time.time() + 2.0
+        while time.time() < deadline:
+            time.sleep(0.12)
+            if not is_running(target):
+                return True
+        return not is_running(target)
+    finally:
+        try:
+            os.remove(flag)
+        except Exception:
+            pass
 
 
 def launch_app(target):
@@ -297,6 +405,9 @@ def do_install(make_desktop):
     dest = install_dir()
     os.makedirs(dest, exist_ok=True)
     target = os.path.join(dest, APP_NAME + ".exe")
+    was_running = is_running(target)
+    if was_running and not close_running(target):
+        raise RuntimeError("__close_fail__")
     if os.path.abspath(src).lower() != os.path.abspath(target).lower():
         shutil.copy2(src, target)
     start_menu = os.path.join(os.environ.get("APPDATA", ""), "Microsoft", "Windows",
@@ -307,7 +418,7 @@ def do_install(make_desktop):
         create_shortcut(desktop, target, target, dest)
     bat = write_uninstaller(dest)
     register_uninstall(dest, bat, os.path.getsize(target) // 1024)
-    return target
+    return target, was_running
 
 
 def main():
@@ -375,7 +486,7 @@ def main():
     install_btn.pack(side="right")
     cancel_btn = make_btn(m["cancel"], False, root.destroy)
     cancel_btn.pack(side="right", padx=(0, 8))
-    state = {"target": None, "installed": False}
+    state = {"target": None, "installed": False, "was_running": False}
 
     def on_launch():
         target = state["target"] or os.path.join(install_dir(), APP_NAME + ".exe")
@@ -395,11 +506,14 @@ def main():
         status.configure(text=m["installing"], fg=muted)
         root.update_idletasks()
         try:
-            state["target"] = do_install(bool(desk_var.get()))
+            target, was_running = do_install(bool(desk_var.get()))
+            state["target"] = target
+            state["was_running"] = was_running
         except Exception as e:
             status.configure(text="")
             install_btn.configure(state="normal")
-            messagebox.showerror(APP_NAME, m["error"] + "\n" + str(e), parent=root)
+            msg = m["close_fail"] % APP_NAME if str(e) == "__close_fail__" else str(e)
+            messagebox.showerror(APP_NAME, m["error"] + "\n" + msg, parent=root)
             return
         state["installed"] = True
         status.configure(text=m["done"] % APP_NAME, fg="#3ddc97")
@@ -410,7 +524,9 @@ def main():
         make_btn(m["close"], False, root.destroy).pack(side="right")
         make_btn(m["launch_btn"] % APP_NAME, True, on_launch).pack(side="right", padx=(0, 8))
         root.update_idletasks()
-        if launch_var.get():
+        # If the app was running before setup, restart the new version silently
+        # so the user keeps their monitor.
+        if launch_var.get() or state.get("was_running"):
             on_launch()
 
     install_btn.configure(command=on_install)

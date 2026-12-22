@@ -39,6 +39,7 @@ The first time, Windows SmartScreen may warn that the app is not signed. Click *
 - **Fully resizable**: the whole interface — text, graphs and margins — scales proportionally down to a tiny window. The layout never lets text overlap.
 - **Resizable disk section** via its own splitter.
 - **Automatic updates**: on start, OpenPerf checks the [latest GitHub release](../../releases/latest). If a newer version exists, it downloads the new portable exe, replaces the old one and restarts itself.
+- **Silent upgrade**: if OpenPerf is running when you run a newer installer, the installer closes it without any prompt, installs the new version and starts it again.
 - **Language**: 11 languages (French, English, German, Spanish, Italian, Polish, Russian, Chinese, Portuguese, Dutch, Japanese). The interface follows the Windows display language, and a small language selector next to the logo changes it at any time. Numbers and units follow too.
 - **Low footprint**: pure Python + Tk, one process, 1 second refresh.
 
@@ -69,6 +70,16 @@ Project layout:
 - `make_icon.py` — generates `openperf.ico`.
 
 The version number lives in `openperf.py` (`APP_VERSION`). `release.py` uses it for file names, the git tag and the release.
+
+## License
+
+OpenPerf is **free**. It uses the [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+- Use it for free for any personal or non-commercial purpose.
+- Share it and change it for non-commercial purposes.
+- You **cannot sell it** or use it in a commercial product or service.
+
+See the [LICENSE](LICENSE) file for the full terms.
 
 ---
 

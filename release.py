@@ -151,7 +151,8 @@ def publish():
             "- `OpenPerf-%s-portable.exe`: portable version, no installation. Double click to run. "
             "Accept the administrator prompt (needed for the CPU temperature).\n"
             "- `OpenPerf-%s-setup.exe`: installer. Copies OpenPerf to your user folder and creates shortcuts.\n\n"
-            "OpenPerf checks this page automatically and installs new versions on start." % (ver, ver))
+            "OpenPerf is free for non-commercial use (PolyForm Noncommercial License 1.0.0, see LICENSE). "
+            "It checks this page automatically and installs new versions on start." % (ver, ver))
     rel = api("POST", "/repos/%s/%s/releases" % (OWNER, REPO), tok, data={
         "tag_name": tag, "target_commitish": "main", "name": "OpenPerf " + ver,
         "body": body, "draft": False, "prerelease": False}).json()
