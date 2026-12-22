@@ -146,13 +146,22 @@ def publish():
     api("POST", "/repos/%s/%s/git/refs" % (OWNER, REPO), tok,
         data={"ref": "refs/tags/" + tag, "sha": api("GET", "/repos/%s/%s/git/ref/heads/main"
                                                     % (OWNER, REPO), tok).json()["object"]["sha"]})
-    body = ("Windows performance monitor.\n\n"
+    body = ("First public release of **OpenPerf** — a small, resizable performance monitor for Windows.\n\n"
+            "**What it does**\n\n"
+            "- CPU: usage, frequency, cores, model and real temperature\n"
+            "- GPU: 3D usage, dedicated and shared memory, temperature and model (NVIDIA)\n"
+            "- RAM, network speed and all disks with free space\n"
+            "- Tiny resizable window, always-on-top option, tray icon\n"
+            "- 11 languages, follows the Windows display language\n"
+            "- Start with Windows option, automatic updates\n\n"
+            "**Download**\n\n"
             "- **Windows 10 / 11 (64-bit)** only.\n"
-            "- `OpenPerf-%s-portable.exe`: portable version, no installation. Double click to run. "
+            "- `OpenPerf-%s-portable.exe`: portable version, no installation. Double-click to run. "
             "Accept the administrator prompt (needed for the CPU temperature).\n"
             "- `OpenPerf-%s-setup.exe`: installer. Copies OpenPerf to your user folder and creates shortcuts.\n\n"
-            "OpenPerf is free for non-commercial use (PolyForm Noncommercial License 1.0.0, see LICENSE). "
-            "It checks this page automatically and installs new versions on start." % (ver, ver))
+            "**License**\n\n"
+            "OpenPerf is free for personal and non-commercial use (PolyForm Noncommercial License 1.0.0, see LICENSE).\n\n"
+            "OpenPerf checks this page on start and installs new versions automatically." % (ver, ver))
     rel = api("POST", "/repos/%s/%s/releases" % (OWNER, REPO), tok, data={
         "tag_name": tag, "target_commitish": "main", "name": "OpenPerf " + ver,
         "body": body, "draft": False, "prerelease": False}).json()

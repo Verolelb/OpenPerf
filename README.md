@@ -2,7 +2,7 @@
 
 [![Buy me a coffee](https://img.shields.io/badge/%E2%99%A5%20Buy%20me%20a%20coffee-PayPal-58a6ff?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/NicolasDEROUSSEAUX)
 
-**A small, good-looking performance monitor for Windows.** CPU, GPU (3D, dedicated and shared memory), RAM, network, disks and temperatures, all in one compact window you can resize down to a tiny overlay.
+**A small, good-looking performance monitor for Windows.** CPU, GPU, RAM, network, disks and temperatures, all in one compact window you can resize down to a tiny overlay.
 
 ![OpenPerf screenshot](docs/screenshot.png)
 
@@ -21,7 +21,7 @@ Go to the [**Releases**](../../releases/latest) page and pick one file:
 | File | What it is |
 | --- | --- |
 | `OpenPerf-x.y.z-portable.exe` | Portable version. No installation. Double-click to run. |
-| `OpenPerf-x.y.z-setup.exe` | Installer. Copies OpenPerf to your user folder and creates Start Menu and Desktop shortcuts. No administrator rights needed for setup. |
+| `OpenPerf-x.y.z-setup.exe` | Installer. Copies OpenPerf to your user folder and creates Start Menu and Desktop shortcuts. |
 
 Both versions ask for administrator rights on start. This is needed to read the **CPU temperature** sensor. Without it, the CPU temperature shows `—` and the GPU temperature still works.
 
@@ -33,15 +33,14 @@ The first time, Windows SmartScreen may warn that the app is not signed. Click *
 - **GPU**: three stacked graphs like Task Manager — **3D** usage, **dedicated GPU memory** and **shared GPU memory** — plus GPU temperature and model name. Works with NVIDIA cards (reads `nvidia-smi` and Windows performance counters).
 - **Memory**: usage with its own history graph.
 - **Network**: download and upload speed, compact graph.
-- **Disks**: every drive with a fill bar, free space and global read/write speed. The disk section has its own **handle**: drag it down to shrink it, or hide it completely. The graphs above grow when you do.
+- **Disks**: every drive with a fill bar, free space and global read/write speed. Drag the section handle down to shrink it or hide it; the graphs above grow when you do.
 - **Always on top**: small toggle in the top bar. The choice is saved.
-- **Start with Windows**: a tiny *Start with Windows* button next to the language button adds or removes a Windows logon task, so OpenPerf starts silently when you sign in (no administrator prompt at logon).
-- **Tray icon**: OpenPerf stays in the Windows notification area (bottom right, next to the clock). Closing the window with the **X** button hides it to the tray; the app keeps running and measuring. Click the tray icon to show or hide the window. Right-click for *Show / hide* and *Quit* (the only way to really exit).
-- **Fully resizable**: the whole interface — text, graphs and margins — scales proportionally down to a tiny window. The layout never lets text overlap.
-- **Resizable disk section** via its own splitter.
-- **Automatic updates**: on start, OpenPerf checks the [latest GitHub release](../../releases/latest). If a newer version exists, it downloads the new portable exe, replaces the old one and restarts itself.
-- **Silent upgrade**: if OpenPerf is running when you run a newer installer, the installer closes it silently, installs the new version and starts it again. Only a running version older than 1.0.4 needs one Windows administrator prompt to close, because old versions run as administrator and do not listen to the installer.
-- **Language**: 11 languages (French, English, German, Spanish, Italian, Polish, Russian, Chinese, Portuguese, Dutch, Japanese). The interface follows the Windows display language, and a small language selector next to the logo changes it at any time. Numbers and units follow too.
+- **Start with Windows**: a small *Start with Windows* button next to the language button adds or removes a Windows logon task. OpenPerf starts silently when you sign in, with no administrator prompt.
+- **Tray icon**: OpenPerf lives in the Windows notification area (bottom right, next to the clock). Click the **X** to hide the window there; the app keeps running and measuring. Click the tray icon to show or hide the window. Right-click for *Show / hide* and *Quit* — *Quit* is the only way to really exit.
+- **Fully resizable**: text, graphs and margins scale proportionally down to a tiny window. The layout never lets text overlap.
+- **Automatic updates**: on start, OpenPerf checks the [latest release](../../releases/latest), downloads the new portable exe, replaces the old one and restarts itself.
+- **Silent upgrade**: if OpenPerf is running when you launch a newer installer, the installer closes it quietly, installs the new version and starts it again.
+- **Language**: 11 languages (French, English, German, Spanish, Italian, Polish, Russian, Chinese, Portuguese, Dutch, Japanese). The interface follows the Windows display language; a small language selector next to the logo changes it at any time. Numbers and units follow too.
 - **Low footprint**: pure Python + Tk, one process, 1 second refresh.
 
 ## Usage tips
