@@ -52,7 +52,7 @@ K_MIN = 0.25
 BASE_W, BASE_H = 400.0, 378.0
 DONATE_URL = "https://paypal.me/NicolasDEROUSSEAUX"
 DONATE_LABEL = "Buy me a coffee"
-APP_VERSION = "1.0.4"
+APP_VERSION = "1.0.5"
 GITHUB_REPO = "Verolelb/OpenPerf"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % GITHUB_REPO
 

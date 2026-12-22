@@ -39,7 +39,7 @@ The first time, Windows SmartScreen may warn that the app is not signed. Click *
 - **Fully resizable**: the whole interface — text, graphs and margins — scales proportionally down to a tiny window. The layout never lets text overlap.
 - **Resizable disk section** via its own splitter.
 - **Automatic updates**: on start, OpenPerf checks the [latest GitHub release](../../releases/latest). If a newer version exists, it downloads the new portable exe, replaces the old one and restarts itself.
-- **Silent upgrade**: if OpenPerf is running when you run a newer installer, the installer closes it without any prompt, installs the new version and starts it again.
+- **Silent upgrade**: if OpenPerf is running when you run a newer installer, the installer closes it silently, installs the new version and starts it again. Only a running version older than 1.0.4 needs one Windows administrator prompt to close, because old versions run as administrator and do not listen to the installer.
 - **Language**: 11 languages (French, English, German, Spanish, Italian, Polish, Russian, Chinese, Portuguese, Dutch, Japanese). The interface follows the Windows display language, and a small language selector next to the logo changes it at any time. Numbers and units follow too.
 - **Low footprint**: pure Python + Tk, one process, 1 second refresh.
 

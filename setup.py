@@ -10,7 +10,7 @@ import time
 import winreg
 
 APP_NAME = "OpenPerf"
-VERSION = "1.0.4"
+VERSION = "1.0.5"
 
 MESSAGES = {
     "fr": {
@@ -309,11 +309,75 @@ def _pids_for(target):
     return pids
 
 
+def kill_target(target):
+    """End OpenPerf processes that run the exe at target. True when the file is free."""
+    if not is_running(target):
+        return True
+    for force, wait in ((False, 1.0), (True, 2.0)):
+        for pid in _pids_for(target):
+            cmd = ["taskkill"] + (["/F"] if force else []) + ["/PID", str(pid)]
+            try:
+                subprocess.run(cmd, capture_output=True, creationflags=0x08000000)
+            except Exception:
+                pass
+        deadline = time.time() + wait
+        while time.time() < deadline:
+            time.sleep(0.1)
+            if not is_running(target):
+                return True
+    return not is_running(target)
+
+
+class _SHELLEXECUTEINFOW(ctypes.Structure):
+    _fields_ = [
+        ("cbSize", ctypes.c_uint32), ("fMask", ctypes.c_uint32), ("hwnd", ctypes.c_void_p),
+        ("lpVerb", ctypes.c_wchar_p), ("lpFile", ctypes.c_wchar_p),
+        ("lpParameters", ctypes.c_wchar_p), ("lpDirectory", ctypes.c_wchar_p),
+        ("nShow", ctypes.c_int), ("hInstApp", ctypes.c_void_p), ("lpIDList", ctypes.c_void_p),
+        ("lpClass", ctypes.c_wchar_p), ("hkeyClass", ctypes.c_void_p), ("dwHotKey", ctypes.c_uint32),
+        ("hIcon", ctypes.c_void_p), ("hProcess", ctypes.c_void_p),
+    ]
+
+
+def run_elevated(args, timeout=30.0):
+    """Run this program with admin rights and wait for it. Shows one UAC prompt."""
+    if getattr(sys, "frozen", False):
+        exe = sys.executable
+        params = subprocess.list2cmdline(args)
+    else:
+        exe = sys.executable
+        params = subprocess.list2cmdline([os.path.abspath(__file__)] + args)
+    sei = _SHELLEXECUTEINFOW()
+    sei.cbSize = ctypes.sizeof(sei)
+    sei.fMask = 0x00000040  # SEE_MASK_NOCLOSEPROCESS
+    sei.lpVerb = "runas"
+    sei.lpFile = exe
+    sei.lpParameters = params
+    sei.nShow = 0
+    try:
+        if not ctypes.windll.shell32.ShellExecuteExW(ctypes.byref(sei)):
+            return False
+        h = sei.hProcess
+        if not h:
+            return False
+        k32 = ctypes.windll.kernel32
+        k32.WaitForSingleObject(ctypes.c_void_p(h), int(timeout * 1000))
+        code = ctypes.c_uint32(1)
+        k32.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code))
+        k32.CloseHandle(ctypes.c_void_p(h))
+        return code.value == 0
+    except Exception:
+        return False
+
+
 def close_running(target):
     """Silently close a running OpenPerf before replacing its exe.
 
-    The app watches quit.flag and exits on its own, so it saves its settings
-    and no window or prompt is shown. As a fallback, end the process.
+    1. quit.flag: the app closes itself quietly (saves its settings).
+    2. End the processes directly (works when setup runs as administrator).
+    3. Old versions (1.0.3 and older) run as administrator and do not watch
+       quit.flag. Windows needs one UAC prompt to let an elevated helper
+       close them.
     """
     if not is_running(target):
         return True
@@ -325,25 +389,22 @@ def close_running(target):
     except Exception:
         pass
     try:
-        deadline = time.time() + 5.0
+        deadline = time.time() + 2.5
         while time.time() < deadline:
             time.sleep(0.12)
             if not is_running(target):
                 return True
-        for pid in _pids_for(target):
-            subprocess.run(["taskkill", "/F", "/PID", str(pid)],
-                           capture_output=True, creationflags=0x08000000)
-        deadline = time.time() + 2.0
-        while time.time() < deadline:
-            time.sleep(0.12)
-            if not is_running(target):
-                return True
-        return not is_running(target)
     finally:
         try:
             os.remove(flag)
         except Exception:
             pass
+    if kill_target(target):
+        return True
+    if not is_running(target):
+        return True
+    run_elevated(["--close-app", target])
+    return not is_running(target)
 
 
 def launch_app(target):
@@ -423,6 +484,12 @@ def do_install(make_desktop):
 
 def main():
     global FONT
+    # Elevated helper mode: close the running app, no window, then exit.
+    for i, a in enumerate(sys.argv):
+        if a == "--close-app":
+            tgt = (sys.argv[i + 1] if i + 1 < len(sys.argv)
+                   else os.path.join(install_dir(), APP_NAME + ".exe"))
+            sys.exit(0 if kill_target(tgt) else 1)
     lang = detect_lang()
     for i, a in enumerate(sys.argv):
         if a == "--lang" and i + 1 < len(sys.argv) and sys.argv[i + 1] in MESSAGES:
