@@ -64,6 +64,6 @@ Project layout:
 
 The version number lives in `openperf.py` (`APP_VERSION`). `release.py` uses it for file names, the git tag and the release.
 
-## Support
+---
 
-If you like OpenPerf, you can buy me a coffee: **[paypal.me/NicolasDEROUSSEAUX](https://paypal.me/NicolasDEROUSSEAUX)** — or click the coffee link at the bottom of the app window.
+*If you like OpenPerf, you can support it: use the **Buy me a coffee** badge at the top of this page, or the coffee link at the bottom of the app window.*
