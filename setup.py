@@ -10,7 +10,7 @@ import time
 import winreg
 
 APP_NAME = "OpenPerf"
-VERSION = "1.0.5"
+VERSION = "1.0.6"
 
 MESSAGES = {
     "fr": {

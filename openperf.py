@@ -52,7 +52,7 @@ K_MIN = 0.25
 BASE_W, BASE_H = 400.0, 378.0
 DONATE_URL = "https://paypal.me/NicolasDEROUSSEAUX"
 DONATE_LABEL = "Buy me a coffee"
-APP_VERSION = "1.0.5"
+APP_VERSION = "1.0.6"
 GITHUB_REPO = "Verolelb/OpenPerf"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % GITHUB_REPO
 
@@ -1194,9 +1194,13 @@ class App:
                 mark = "\u2713  " if code == LANG else "\u2003"
                 menu.add_command(label=mark + LANG_NAMES[code],
                                  command=lambda c=code: self.change_lang(c))
-            rx1, ry1, _rx2, ry2 = self._lang_rect
+            rx1, _ry1, _rx2, ry2 = self._lang_rect
+            # Canvas coordinates -> screen coordinates, so the menu opens
+            # just under the language button.
+            sx = self.canvas.winfo_rootx() + int(rx1)
+            sy = self.canvas.winfo_rooty() + int(ry2) + 2
             self._lang_menu = menu
-            menu.tk_popup(int(rx1), int(ry2 + 2))
+            menu.tk_popup(sx, sy)
         except Exception:
             pass
 
