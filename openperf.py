@@ -3,7 +3,8 @@
 
 Shows CPU, GPU, RAM, network and disk activity with live graphs, plus CPU and
 GPU temperatures. CPU temperature needs administrator rights (sensor driver).
-The interface follows the Windows display language: French or English.
+The interface follows the Windows display language and can be changed with
+the small language selector in the header.
 """
 import ctypes
 import json
@@ -51,21 +52,63 @@ K_MIN = 0.25
 BASE_W, BASE_H = 400.0, 378.0
 DONATE_URL = "https://paypal.me/NicolasDEROUSSEAUX"
 DONATE_LABEL = "Buy me a coffee"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 GITHUB_REPO = "Verolelb/OpenPerf"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % GITHUB_REPO
 
 
 # --------------------------------------------------------------- language ---
+LANGIDS = {
+    0x04: "zh",  # Chinese
+    0x07: "de",  # German
+    0x0A: "es",  # Spanish
+    0x0C: "fr",  # French
+    0x10: "it",  # Italian
+    0x11: "ja",  # Japanese
+    0x13: "nl",  # Dutch
+    0x15: "pl",  # Polish
+    0x16: "pt",  # Portuguese
+    0x19: "ru",  # Russian
+}
+DEC_COMMA = {"fr", "de", "es", "it", "pl", "ru", "pt", "nl"}
+FONT_CANDIDATES = {
+    "zh": ["Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "Segoe UI"],
+    "ja": ["Yu Gothic UI", "Meiryo UI", "MS UI Gothic", "Segoe UI"],
+}
+# Native names shown in the language selector, in this order.
+LANG_NAMES = {
+    "fr": "Fran\u00e7ais",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Espa\u00f1ol",
+    "it": "Italiano",
+    "pl": "Polski",
+    "ru": "\u0420\u0443\u0441\u0441\u043a\u0438\u0439",
+    "zh": "\u4e2d\u6587",
+    "pt": "Portugu\u00eas",
+    "nl": "Nederlands",
+    "ja": "\u65e5\u672c\u8a9e",
+}
+
+
 def detect_lang():
-    """French if Windows display language is French, English otherwise."""
+    """Language of the Windows display language; English if not supported."""
     try:
         langid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-        if (langid & 0x3FF) == 0x0C:
-            return "fr"
+        return LANGIDS.get(langid & 0x3FF, "en")
     except Exception:
         pass
     return "en"
+
+
+def resolve_font_family():
+    for fam in FONT_CANDIDATES.get(LANG, ["Segoe UI"]):
+        try:
+            if fam in tkfont.families():
+                return fam
+        except Exception:
+            pass
+    return "Segoe UI"
 
 
 STRINGS = {
@@ -121,11 +164,245 @@ STRINGS = {
         "upd_download": "Updating to %s…",
         "upd_ready": "Update %s, restarting…",
     },
+    "de": {
+        "cpu": "PROZESSOR",
+        "gpu": "GRAFIKKARTE",
+        "gpu_short": "GPU",
+        "ram": "ARBEITSSPEICHER",
+        "net": "NETZWERK",
+        "disks": "LAUFWERKE",
+        "read": "Lesen",
+        "write": "Schreiben",
+        "gpu_ded": "GPU dediziert",
+        "gpu_shared": "GPU geteilt",
+        "no_gpu": "Keine NVIDIA-GPU gefunden",
+        "no_disk": "Kein Laufwerk gefunden",
+        "hint": "CPU-Temp.: als Administrator starten",
+        "hint_short": "CPU-Temp.: Admin nötig",
+        "ram_sub": "{0} / {1} GB verwendet",
+        "disk_info": "{pct} % · {free} frei",
+        "pin": "Immer im Vordergrund",
+        "go": "GB",
+        "units": ("B", "KB", "MB", "GB", "TB"),
+        "tray_toggle": "Fenster anzeigen / ausblenden",
+        "tray_quit": "Beenden",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "Update auf %s…",
+        "upd_ready": "Update %s, Neustart…",
+    },
+    "es": {
+        "cpu": "PROCESADOR",
+        "gpu": "TARJETA GRÁFICA",
+        "gpu_short": "GPU",
+        "ram": "MEMORIA",
+        "net": "RED",
+        "disks": "DISCOS",
+        "read": "lectura",
+        "write": "escritura",
+        "gpu_ded": "GPU dedicada",
+        "gpu_shared": "GPU compartida",
+        "no_gpu": "No se detectó ninguna GPU NVIDIA",
+        "no_disk": "No se detectó ningún disco",
+        "hint": "Temp. CPU: ejecutar como administrador",
+        "hint_short": "Temp. CPU: requiere admin",
+        "ram_sub": "{0} / {1} GB usados",
+        "disk_info": "{pct} % · {free} libres",
+        "pin": "Siempre visible",
+        "go": "GB",
+        "units": ("B", "KB", "MB", "GB", "TB"),
+        "tray_toggle": "Mostrar / ocultar ventana",
+        "tray_quit": "Salir",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "Actualizando a %s…",
+        "upd_ready": "Actualización %s, reiniciando…",
+    },
+    "it": {
+        "cpu": "PROCESSORE",
+        "gpu": "SCHEDA GRAFICA",
+        "gpu_short": "GPU",
+        "ram": "MEMORIA",
+        "net": "RETE",
+        "disks": "DISCHI",
+        "read": "lettura",
+        "write": "scrittura",
+        "gpu_ded": "GPU dedicata",
+        "gpu_shared": "GPU condivisa",
+        "no_gpu": "Nessuna GPU NVIDIA rilevata",
+        "no_disk": "Nessun disco rilevato",
+        "hint": "Temp. CPU: esegui come amministratore",
+        "hint_short": "Temp. CPU: serve admin",
+        "ram_sub": "{0} / {1} GB usati",
+        "disk_info": "{pct} % · {free} liberi",
+        "pin": "Sempre in primo piano",
+        "go": "GB",
+        "units": ("B", "KB", "MB", "GB", "TB"),
+        "tray_toggle": "Mostra / nascondi finestra",
+        "tray_quit": "Esci",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "Aggiornamento a %s…",
+        "upd_ready": "Aggiornamento %s, riavvio…",
+    },
+    "pl": {
+        "cpu": "PROCESOR",
+        "gpu": "KARTA GRAFICZNA",
+        "gpu_short": "GPU",
+        "ram": "PAMIĘĆ",
+        "net": "SIEĆ",
+        "disks": "DYSKI",
+        "read": "odczyt",
+        "write": "zapis",
+        "gpu_ded": "GPU dedykowana",
+        "gpu_shared": "GPU współdzielona",
+        "no_gpu": "Nie znaleziono karty NVIDIA",
+        "no_disk": "Nie znaleziono dysku",
+        "hint": "Temp. CPU: uruchom jako administrator",
+        "hint_short": "Temp. CPU: wymaga admina",
+        "ram_sub": "{0} / {1} GB użyte",
+        "disk_info": "{pct}% · {free} wolne",
+        "pin": "Zawsze na wierzchu",
+        "go": "GB",
+        "units": ("B", "KB", "MB", "GB", "TB"),
+        "tray_toggle": "Pokaż / ukryj okno",
+        "tray_quit": "Zakończ",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "Aktualizacja do %s…",
+        "upd_ready": "Aktualizacja %s, restart…",
+    },
+    "ru": {
+        "cpu": "ПРОЦЕССОР",
+        "gpu": "ВИДЕОКАРТА",
+        "gpu_short": "GPU",
+        "ram": "ПАМЯТЬ",
+        "net": "СЕТЬ",
+        "disks": "ДИСКИ",
+        "read": "чтение",
+        "write": "запись",
+        "gpu_ded": "Выделенная GPU",
+        "gpu_shared": "Общая GPU",
+        "no_gpu": "Видеокарта NVIDIA не найдена",
+        "no_disk": "Диск не найден",
+        "hint": "Темп. CPU: запустите от администратора",
+        "hint_short": "Темп. CPU: нужен админ",
+        "ram_sub": "{0} / {1} ГБ занято",
+        "disk_info": "{pct} % · свободно {free}",
+        "pin": "Поверх всех окон",
+        "go": "ГБ",
+        "units": ("Б", "КБ", "МБ", "ГБ", "ТБ"),
+        "tray_toggle": "Показать / скрыть окно",
+        "tray_quit": "Выход",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "Обновление до %s…",
+        "upd_ready": "Обновление %s, перезапуск…",
+    },
+    "zh": {
+        "cpu": "处理器",
+        "gpu": "显卡",
+        "gpu_short": "GPU",
+        "ram": "内存",
+        "net": "网络",
+        "disks": "磁盘",
+        "read": "读",
+        "write": "写",
+        "gpu_ded": "专用 GPU",
+        "gpu_shared": "共享 GPU",
+        "no_gpu": "未检测到 NVIDIA 显卡",
+        "no_disk": "未检测到磁盘",
+        "hint": "CPU 温度：请以管理员身份运行",
+        "hint_short": "CPU 温度：需要管理员",
+        "ram_sub": "已用 {0} / {1} GB",
+        "disk_info": "{pct}% · 可用 {free}",
+        "pin": "窗口置顶",
+        "go": "GB",
+        "units": ("B", "KB", "MB", "GB", "TB"),
+        "tray_toggle": "显示 / 隐藏窗口",
+        "tray_quit": "退出",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "正在更新到 %s…",
+        "upd_ready": "已更新 %s，正在重启…",
+    },
+    "pt": {
+        "cpu": "PROCESSADOR",
+        "gpu": "PLACA DE VÍDEO",
+        "gpu_short": "GPU",
+        "ram": "MEMÓRIA",
+        "net": "REDE",
+        "disks": "DISCOS",
+        "read": "leitura",
+        "write": "gravação",
+        "gpu_ded": "GPU dedicada",
+        "gpu_shared": "GPU compartilhada",
+        "no_gpu": "Nenhuma GPU NVIDIA detectada",
+        "no_disk": "Nenhum disco detectado",
+        "hint": "Temp. da CPU: executar como administrador",
+        "hint_short": "Temp. CPU: requer admin",
+        "ram_sub": "{0} / {1} GB usados",
+        "disk_info": "{pct}% · {free} livres",
+        "pin": "Sempre visível",
+        "go": "GB",
+        "units": ("B", "KB", "MB", "GB", "TB"),
+        "tray_toggle": "Mostrar / ocultar janela",
+        "tray_quit": "Sair",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "Atualizando para %s…",
+        "upd_ready": "Atualização %s, reiniciando…",
+    },
+    "nl": {
+        "cpu": "PROCESSOR",
+        "gpu": "GRAFISCHE KAART",
+        "gpu_short": "GPU",
+        "ram": "GEHEUGEN",
+        "net": "NETWERK",
+        "disks": "SCHIJVEN",
+        "read": "lezen",
+        "write": "schrijven",
+        "gpu_ded": "Toegewezen GPU",
+        "gpu_shared": "Gedeelde GPU",
+        "no_gpu": "Geen NVIDIA-GPU gevonden",
+        "no_disk": "Geen schijf gevonden",
+        "hint": "CPU-temp.: als administrator uitvoeren",
+        "hint_short": "CPU-temp.: admin nodig",
+        "ram_sub": "{0} / {1} GB gebruikt",
+        "disk_info": "{pct}% · {free} vrij",
+        "pin": "Altijd op voorgrond",
+        "go": "GB",
+        "units": ("B", "KB", "MB", "GB", "TB"),
+        "tray_toggle": "Venster tonen / verbergen",
+        "tray_quit": "Afsluiten",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "Bijwerken naar %s…",
+        "upd_ready": "Update %s, opnieuw starten…",
+    },
+    "ja": {
+        "cpu": "CPU",
+        "gpu": "グラフィックカード",
+        "gpu_short": "GPU",
+        "ram": "メモリ",
+        "net": "ネットワーク",
+        "disks": "ディスク",
+        "read": "読み取り",
+        "write": "書き込み",
+        "gpu_ded": "専用 GPU",
+        "gpu_shared": "共有 GPU",
+        "no_gpu": "NVIDIA GPU が見つかりません",
+        "no_disk": "ディスクが見つかりません",
+        "hint": "CPU 温度: 管理者として実行してください",
+        "hint_short": "CPU 温度: 管理者が必要",
+        "ram_sub": "{0} / {1} GB 使用中",
+        "disk_info": "{pct}% · {free} 空き",
+        "pin": "最前面に表示",
+        "go": "GB",
+        "units": ("B", "KB", "MB", "GB", "TB"),
+        "tray_toggle": "ウィンドウを表示 / 非表示",
+        "tray_quit": "終了",
+        "tray_tip": "OpenPerf %s",
+        "upd_download": "%s に更新中…",
+        "upd_ready": "更新 %s、再起動中…",
+    },
 }
 
 LANG = detect_lang()
 T = STRINGS[LANG]
-DEC_SEP = "," if LANG == "fr" else "."
+DEC_SEP = "," if LANG in DEC_COMMA else "."
 UNITS = T["units"]
 U_GO = T["go"]
 
@@ -621,6 +898,9 @@ class App:
         self._link_hover = False
         self._pin_rect = None
         self._pin_hover = False
+        self._lang_rect = None
+        self._lang_hover = False
+        self._lang_menu = None
         self._split_rect = None
         self._split_ctx = None
         self._split_hover = False
@@ -630,8 +910,9 @@ class App:
         self._update_status = None
 
         self.fonts = {}
+        family = resolve_font_family()
         for name, ((sz, wt), _) in FONT_SIZES.items():
-            self.fonts[name] = tkfont.Font(family="Segoe UI", size=sz, weight=wt)
+            self.fonts[name] = tkfont.Font(family=family, size=sz, weight=wt)
         self.f_title = self.fonts["title"]
         self.f_big = self.fonts["big"]
         self.f_med = self.fonts["med"]
@@ -844,20 +1125,23 @@ class App:
         over_split = self._in_rect(self._split_rect, e.x, e.y) and not self._split_drag
         over_link = self._in_rect(self._link_rect, e.x, e.y)
         over_pin = self._in_rect(self._pin_rect, e.x, e.y)
+        over_lang = self._in_rect(self._lang_rect, e.x, e.y)
         if over_grip:
             cur = "size_nw_se"
         elif over_split or self._split_drag:
             cur = "sb_v_double_arrow"
-        elif over_link or over_pin:
+        elif over_link or over_pin or over_lang:
             cur = "hand2"
         else:
             cur = ""
         if self.canvas.cget("cursor") != cur:
             self.canvas.configure(cursor=cur)
         if (over_link != self._link_hover or over_pin != self._pin_hover or
+                over_lang != self._lang_hover or
                 (over_split and not self._split_hover)):
             self._link_hover = over_link
             self._pin_hover = over_pin
+            self._lang_hover = over_lang
             self._split_hover = over_split
             self.draw()
 
@@ -876,6 +1160,50 @@ class App:
                 pass
         elif self._in_rect(self._pin_rect, e.x, e.y):
             self.toggle_pin()
+        elif self._in_rect(self._lang_rect, e.x, e.y):
+            self.open_lang_menu()
+
+    def open_lang_menu(self):
+        if not self._lang_rect:
+            return
+        try:
+            menu = tk.Menu(self.root, tearoff=0)
+            for code in LANG_NAMES:
+                mark = "\u2713  " if code == LANG else "\u2003"
+                menu.add_command(label=mark + LANG_NAMES[code],
+                                 command=lambda c=code: self.change_lang(c))
+            rx1, ry1, _rx2, ry2 = self._lang_rect
+            self._lang_menu = menu
+            menu.tk_popup(int(rx1), int(ry2 + 2))
+        except Exception:
+            pass
+
+    def change_lang(self, lang):
+        if lang == LANG or lang not in STRINGS:
+            return
+        set_lang(lang)
+        family = resolve_font_family()
+        for f in self.fonts.values():
+            try:
+                f.configure(family=family)
+            except Exception:
+                pass
+        self._update_metrics()
+        cfg = load_config()
+        cfg["lang"] = lang
+        save_config(cfg)
+        self._restart_tray()
+        self.draw()
+
+    def _restart_tray(self):
+        old = self.tray
+        self.tray = None
+        if old is not None:
+            try:
+                old.stop()
+            except Exception:
+                pass
+        self._start_tray()
 
     def toggle_pin(self):
         self.topmost = not self.topmost
@@ -1213,21 +1541,42 @@ class App:
                       fill=fg, font=self.f_small)
         self._pin_rect = (px1, py1, px2, py1 + ph)
 
+        # discreet language selector, right of the logo (hidden if no room)
+        clock = snap["time"]
+        clock_w = self.f_sub.measure(clock)
+        clock_x1 = px1 - S(10) - clock_w
+        left_limit = x + S(26) + self.f_logo.measure("OpenPerf") + S(10)
+        lg_x = left_limit
+        lg_txt = LANG.upper()
+        lg_tw = self.f_small.measure(lg_txt)
+        lw = lg_tw + S(10)
+        lh = S(19)
+        self._lang_rect = None
+        if lg_x + lw <= clock_x1 - S(8):
+            ly1 = cy - lh / 2.0
+            if self._lang_hover:
+                self._rr(lg_x, ly1, lg_x + lw, ly1 + lh, lh / 2.0,
+                         fill=CARD, outline=blend(CARD, ACCENT_CPU, 0.6))
+                fg = ACCENT_CPU
+            else:
+                fg = DIM
+            c.create_text(lg_x + lw / 2.0, cy, text=lg_txt, anchor="center",
+                          fill=fg, font=self.f_small)
+            self._lang_rect = (lg_x, ly1, lg_x + lw, ly1 + lh)
+            left_limit = lg_x + lw + S(8)
+
         # update status or admin hint, left of the clock
         rx = px1 - S(10)
-        clock = snap["time"]
         c.create_text(rx, cy, text=clock, anchor="e", fill=MUTED, font=self.f_sub)
-        rx -= self.f_sub.measure(clock) + S(10)
+        rx -= clock_w + S(10)
         if self._update_status:
             sw = self.f_small.measure(self._update_status)
-            left_limit = x + S(26) + self.f_logo.measure("OpenPerf") + S(10)
             if rx - sw >= left_limit:
                 c.create_text(rx, cy, text=self._update_status, anchor="e",
                               fill=ACCENT_CPU, font=self.f_small)
         elif snap["cpu"]["temp"] is None and not snap["admin"]:
             hint = T["hint_short"] if compact else T["hint"]
             hw = self.f_small.measure(hint)
-            left_limit = x + S(26) + self.f_logo.measure("OpenPerf") + S(10)
             if rx - hw >= left_limit:
                 c.create_text(rx, cy, text=hint, anchor="e", fill=WARN,
                               font=self.f_small)
@@ -1394,16 +1743,18 @@ def set_lang(lang):
     global LANG, T, DEC_SEP, UNITS, U_GO
     LANG = lang
     T = STRINGS[lang]
-    DEC_SEP = "," if lang == "fr" else "."
+    DEC_SEP = "," if lang in DEC_COMMA else "."
     UNITS = T["units"]
     U_GO = T["go"]
 
 
 def main():
     hide_own_console()
+    cli_lang = False
     for i, a in enumerate(sys.argv):
         if a == "--lang" and i + 1 < len(sys.argv) and sys.argv[i + 1] in STRINGS:
             set_lang(sys.argv[i + 1])
+            cli_lang = True
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
@@ -1413,6 +1764,8 @@ def main():
             pass
 
     cfg = load_config()
+    if not cli_lang and cfg.get("lang") in STRINGS:
+        set_lang(cfg["lang"])
     size = cfg.get("size")
     for i, a in enumerate(sys.argv):
         if a == "--geometry" and i + 1 < len(sys.argv):

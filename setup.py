@@ -9,7 +9,7 @@ import sys
 import winreg
 
 APP_NAME = "OpenPerf"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 
 MESSAGES = {
     "fr": {
@@ -48,14 +48,181 @@ MESSAGES = {
         "error": "Setup failed:",
         "uac_note": "OpenPerf asks for administrator rights on start to read the CPU temperature.",
     },
+    "de": {
+        "title": "Installation von %s %s",
+        "intro": "Dieses Programm installiert %s auf Ihrem Computer.\nFür die Installation sind keine Administratorrechte nötig.",
+        "dest": "Ziel: %s",
+        "desktop": "Desktop-Verknüpfung erstellen",
+        "launch": "%s nach der Installation starten",
+        "install": "Installieren",
+        "cancel": "Abbrechen",
+        "close": "Schließen",
+        "launch_btn": "%s starten",
+        "installing": "Installation läuft…",
+        "done": "Installation abgeschlossen. %s ist installiert.",
+        "launching": "%s wird gestartet… Bestätigen Sie die Administratorabfrage von Windows.",
+        "launch_fail": "%s konnte nicht gestartet werden. Nutzen Sie die OpenPerf-Verknüpfung im Startmenü.",
+        "already": "%s ist bereits installiert. Vorhandene Version ersetzen?",
+        "error": "Fehler bei der Installation:",
+        "uac_note": "OpenPerf fordert beim Start Administratorrechte an, um die CPU-Temperatur zu lesen.",
+    },
+    "es": {
+        "title": "Instalación de %s %s",
+        "intro": "Este programa instala %s en su ordenador.\nNo se necesitan permisos de administrador para la instalación.",
+        "dest": "Destino: %s",
+        "desktop": "Crear un acceso directo en el Escritorio",
+        "launch": "Iniciar %s después de la instalación",
+        "install": "Instalar",
+        "cancel": "Cancelar",
+        "close": "Cerrar",
+        "launch_btn": "Iniciar %s",
+        "installing": "Instalando…",
+        "done": "Instalación completada. %s está instalado.",
+        "launching": "Iniciando %s… Acepte la solicitud de administrador de Windows.",
+        "launch_fail": "No se pudo iniciar %s. Use el acceso directo OpenPerf del menú Inicio.",
+        "already": "%s ya está instalado. ¿Reemplazar la versión existente?",
+        "error": "Error durante la instalación:",
+        "uac_note": "OpenPerf pide permisos de administrador al inicio para leer la temperatura de la CPU.",
+    },
+    "it": {
+        "title": "Installazione di %s %s",
+        "intro": "Questo programma installa %s sul tuo computer.\nL'installazione non richiede privilegi di amministratore.",
+        "dest": "Destinazione: %s",
+        "desktop": "Crea un collegamento sul Desktop",
+        "launch": "Avvia %s dopo l'installazione",
+        "install": "Installa",
+        "cancel": "Annulla",
+        "close": "Chiudi",
+        "launch_btn": "Avvia %s",
+        "installing": "Installazione in corso…",
+        "done": "Installazione completata. %s è installato.",
+        "launching": "Avvio di %s… Accetta la richiesta di amministratore di Windows.",
+        "launch_fail": "Impossibile avviare %s. Usa il collegamento OpenPerf nel menu Start.",
+        "already": "%s è già installato. Sostituire la versione esistente?",
+        "error": "Errore durante l'installazione:",
+        "uac_note": "OpenPerf chiede i privilegi di amministratore all'avvio per leggere la temperatura della CPU.",
+    },
+    "pl": {
+        "title": "Instalacja %s %s",
+        "intro": "Ten program instaluje %s na Twoim komputerze.\nDo instalacji nie są potrzebne uprawnienia administratora.",
+        "dest": "Lokalizacja: %s",
+        "desktop": "Utwórz skrót na pulpicie",
+        "launch": "Uruchom %s po instalacji",
+        "install": "Zainstaluj",
+        "cancel": "Anuluj",
+        "close": "Zamknij",
+        "launch_btn": "Uruchom %s",
+        "installing": "Instalowanie…",
+        "done": "Instalacja zakończona. %s jest zainstalowany.",
+        "launching": "Uruchamianie %s… Zaakceptuj monit administratora Windows.",
+        "launch_fail": "Nie można uruchomić %s. Użyj skrótu OpenPerf w menu Start.",
+        "already": "%s jest już zainstalowany. Zastąpić istniejącą wersję?",
+        "error": "Błąd podczas instalacji:",
+        "uac_note": "OpenPerf prosi o uprawnienia administratora przy starcie, aby odczytać temperaturę CPU.",
+    },
+    "ru": {
+        "title": "Установка %s %s",
+        "intro": "Эта программа установит %s на ваш компьютер.\nДля установки права администратора не нужны.",
+        "dest": "Назначение: %s",
+        "desktop": "Создать ярлык на рабочем столе",
+        "launch": "Запустить %s после установки",
+        "install": "Установить",
+        "cancel": "Отмена",
+        "close": "Закрыть",
+        "launch_btn": "Запустить %s",
+        "installing": "Установка…",
+        "done": "Установка завершена. %s установлен.",
+        "launching": "Запуск %s… Подтвердите запрос администратора Windows.",
+        "launch_fail": "Не удалось запустить %s. Используйте ярлык OpenPerf в меню «Пуск».",
+        "already": "%s уже установлен. Заменить существующую версию?",
+        "error": "Ошибка установки:",
+        "uac_note": "OpenPerf запрашивает права администратора при запуске для чтения температуры CPU.",
+    },
+    "zh": {
+        "title": "安装 %s %s",
+        "intro": "此程序将在您的电脑上安装 %s。\n安装不需要管理员权限。",
+        "dest": "目标位置：%s",
+        "desktop": "在桌面创建快捷方式",
+        "launch": "安装后启动 %s",
+        "install": "安装",
+        "cancel": "取消",
+        "close": "关闭",
+        "launch_btn": "启动 %s",
+        "installing": "正在安装…",
+        "done": "安装完成。%s 已安装。",
+        "launching": "正在启动 %s… 请接受 Windows 管理员请求。",
+        "launch_fail": "无法启动 %s。请使用开始菜单中的 OpenPerf 快捷方式。",
+        "already": "%s 已安装。是否替换现有版本？",
+        "error": "安装出错：",
+        "uac_note": "OpenPerf 启动时会请求管理员权限，以读取 CPU 温度。",
+    },
+    "pt": {
+        "title": "Instalação do %s %s",
+        "intro": "Este programa instala o %s no seu computador.\nNão são necessários direitos de administrador para a instalação.",
+        "dest": "Destino: %s",
+        "desktop": "Criar um atalho na Área de Trabalho",
+        "launch": "Iniciar %s após a instalação",
+        "install": "Instalar",
+        "cancel": "Cancelar",
+        "close": "Fechar",
+        "launch_btn": "Iniciar %s",
+        "installing": "Instalando…",
+        "done": "Instalação concluída. %s está instalado.",
+        "launching": "Iniciando %s… Aceite o pedido de administrador do Windows.",
+        "launch_fail": "Não foi possível iniciar %s. Use o atalho OpenPerf no menu Iniciar.",
+        "already": "%s já está instalado. Substituir a versão existente?",
+        "error": "Erro durante a instalação:",
+        "uac_note": "O OpenPerf pede direitos de administrador ao iniciar para ler a temperatura da CPU.",
+    },
+    "nl": {
+        "title": "Installatie van %s %s",
+        "intro": "Dit programma installeert %s op uw computer.\nEr zijn geen administratorrechten nodig voor de installatie.",
+        "dest": "Bestemming: %s",
+        "desktop": "Snelkoppeling op het bureaublad maken",
+        "launch": "%s starten na de installatie",
+        "install": "Installeren",
+        "cancel": "Annuleren",
+        "close": "Sluiten",
+        "launch_btn": "%s starten",
+        "installing": "Bezig met installeren…",
+        "done": "Installatie voltooid. %s is geïnstalleerd.",
+        "launching": "%s wordt gestart… Accepteer de administratorvraag van Windows.",
+        "launch_fail": "Kan %s niet starten. Gebruik de OpenPerf-snelkoppeling in het Startmenu.",
+        "already": "%s is al geïnstalleerd. Bestaande versie vervangen?",
+        "error": "Fout tijdens de installatie:",
+        "uac_note": "OpenPerf vraagt bij het starten administratorrechten om de CPU-temperatuur te lezen.",
+    },
+    "ja": {
+        "title": "%s %s のインストール",
+        "intro": "このプログラムは %s をコンピューターにインストールします。\nインストールには管理者権限は必要ありません。",
+        "dest": "インストール先: %s",
+        "desktop": "デスクトップにショートカットを作成",
+        "launch": "インストール後に %s を起動",
+        "install": "インストール",
+        "cancel": "キャンセル",
+        "close": "閉じる",
+        "launch_btn": "%s を起動",
+        "installing": "インストール中…",
+        "done": "インストール完了。%s をインストールしました。",
+        "launching": "%s を起動しています… Windows の管理者確認を承認してください。",
+        "launch_fail": "%s を起動できません。スタートメニューの OpenPerf ショートカットを使用してください。",
+        "already": "%s は既にインストールされています。既存のバージョンを置き換えますか？",
+        "error": "インストールエラー:",
+        "uac_note": "OpenPerf は CPU 温度を読み取るため、起動時に管理者権限を要求します。",
+    },
 }
+
+LANGIDS = {
+    0x04: "zh", 0x07: "de", 0x0A: "es", 0x0C: "fr", 0x10: "it",
+    0x11: "ja", 0x13: "nl", 0x15: "pl", 0x16: "pt", 0x19: "ru",
+}
+FONT = "Segoe UI"
 
 
 def detect_lang():
     try:
         langid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-        if (langid & 0x3FF) == 0x0C:
-            return "fr"
+        return LANGIDS.get(langid & 0x3FF, "en")
     except Exception:
         pass
     return "en"
@@ -144,39 +311,52 @@ def do_install(make_desktop):
 
 
 def main():
+    global FONT
     lang = detect_lang()
+    for i, a in enumerate(sys.argv):
+        if a == "--lang" and i + 1 < len(sys.argv) and sys.argv[i + 1] in MESSAGES:
+            lang = sys.argv[i + 1]
     m = MESSAGES[lang]
     import tkinter as tk
+    import tkinter.font as tkfont
     from tkinter import messagebox
 
     root = tk.Tk()
+    for fam in ({"zh": ["Microsoft YaHei UI", "Microsoft YaHei", "SimHei"],
+                 "ja": ["Yu Gothic UI", "Meiryo UI", "MS UI Gothic"]}.get(lang, []) + ["Segoe UI"]):
+        try:
+            if fam in tkfont.families(root):
+                FONT = fam
+                break
+        except Exception:
+            pass
     root.title(m["title"] % (APP_NAME, VERSION))
     root.configure(bg="#0b0f16")
     root.resizable(False, False)
     fg, muted, accent = "#e8eef6", "#7e8da1", "#58a6ff"
 
     tk.Label(root, text=APP_NAME + "  " + VERSION, bg="#0b0f16", fg=fg,
-             font=("Segoe UI", 18, "bold")).pack(anchor="w", padx=24, pady=(22, 4))
+             font=(FONT, 18, "bold")).pack(anchor="w", padx=24, pady=(22, 4))
     tk.Label(root, text=m["intro"] % APP_NAME, bg="#0b0f16", fg=muted,
-             font=("Segoe UI", 10), justify="left").pack(anchor="w", padx=24, pady=(0, 10))
+             font=(FONT, 10), justify="left").pack(anchor="w", padx=24, pady=(0, 10))
     tk.Label(root, text=m["dest"] % install_dir(), bg="#0b0f16", fg=muted,
-             font=("Segoe UI", 9)).pack(anchor="w", padx=24, pady=(0, 14))
+             font=(FONT, 9)).pack(anchor="w", padx=24, pady=(0, 14))
 
     desk_var = tk.BooleanVar(value=True)
     desk_chk = tk.Checkbutton(root, text=m["desktop"], variable=desk_var, bg="#0b0f16", fg=fg,
                               selectcolor="#131a24", activebackground="#0b0f16",
-                              activeforeground=fg, font=("Segoe UI", 10))
+                              activeforeground=fg, font=(FONT, 10))
     desk_chk.pack(anchor="w", padx=24, pady=2)
     launch_var = tk.BooleanVar(value=True)
     launch_chk = tk.Checkbutton(root, text=m["launch"] % APP_NAME, variable=launch_var,
                                 bg="#0b0f16", fg=fg, selectcolor="#131a24",
                                 activebackground="#0b0f16", activeforeground=fg,
-                                font=("Segoe UI", 10))
+                                font=(FONT, 10))
     launch_chk.pack(anchor="w", padx=24, pady=(2, 2))
     tk.Label(root, text=m["uac_note"], bg="#0b0f16", fg=muted,
-             font=("Segoe UI", 8)).pack(anchor="w", padx=44, pady=(0, 10))
+             font=(FONT, 8)).pack(anchor="w", padx=44, pady=(0, 10))
 
-    status = tk.Label(root, text="", bg="#0b0f16", fg=muted, font=("Segoe UI", 9),
+    status = tk.Label(root, text="", bg="#0b0f16", fg=muted, font=(FONT, 9),
                       wraplength=560, justify="left")
     status.pack(anchor="w", padx=24)
     btns = tk.Frame(root, bg="#0b0f16")
@@ -184,10 +364,10 @@ def main():
 
     def make_btn(text, primary, command):
         if primary:
-            return tk.Button(btns, text=text, font=("Segoe UI", 10, "bold"),
+            return tk.Button(btns, text=text, font=(FONT, 10, "bold"),
                              bg=accent, fg="#0b0f16", activebackground="#7ab8ff",
                              relief="flat", padx=18, pady=6, bd=0, command=command)
-        return tk.Button(btns, text=text, font=("Segoe UI", 10), bg="#131a24", fg=fg,
+        return tk.Button(btns, text=text, font=(FONT, 10), bg="#131a24", fg=fg,
                          activebackground="#1b2533", activeforeground=fg, relief="flat",
                          padx=18, pady=6, bd=0, command=command)
 

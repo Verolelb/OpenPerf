@@ -39,13 +39,13 @@ The first time, Windows SmartScreen may warn that the app is not signed. Click *
 - **Fully resizable**: the whole interface — text, graphs and margins — scales proportionally down to a tiny window. The layout never lets text overlap.
 - **Resizable disk section** via its own splitter.
 - **Automatic updates**: on start, OpenPerf checks the [latest GitHub release](../../releases/latest). If a newer version exists, it downloads the new portable exe, replaces the old one and restarts itself.
-- **Language**: the interface follows the Windows display language — French for French Windows, English otherwise. Numbers and units follow too.
+- **Language**: 11 languages (French, English, German, Spanish, Italian, Polish, Russian, Chinese, Portuguese, Dutch, Japanese). The interface follows the Windows display language, and a small language selector next to the logo changes it at any time. Numbers and units follow too.
 - **Low footprint**: pure Python + Tk, one process, 1 second refresh.
 
 ## Usage tips
 
 - Drag the window borders, or the **bottom-right handle** (three diagonal lines) to resize. The splitter between the cards and the disks can be dragged too.
-- The window size, the *Always on top* choice and the disk section height are saved in `%APPDATA%\OpenPerf\config.json`.
+- The window size, the *Always on top* choice, the language and the disk section height are saved in `%APPDATA%\OpenPerf\config.json`.
 - On Windows 11, new tray icons may be placed in the `^` overflow area. Drag the icon next to the clock to keep it visible.
 
 ## Build from source
