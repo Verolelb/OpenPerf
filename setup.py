@@ -10,7 +10,7 @@ import time
 import winreg
 
 APP_NAME = "OpenPerf"
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 
 MESSAGES = {
     "fr": {
@@ -434,6 +434,7 @@ def write_uninstaller(dest_dir):
         % (os.environ.get("APPDATA", ""), APP_NAME),
         'reg delete "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\%s" /f >nul 2>&1'
         % APP_NAME,
+        'schtasks /delete /tn "%s" /f >nul 2>&1' % APP_NAME,
         'start "" cmd /c "ping -n 3 127.0.0.1 >nul & rmdir /s /q \\"%s\\""' % dest_dir,
     ]
     with open(bat, "w", encoding="mbcs", errors="replace") as f:

@@ -52,7 +52,8 @@ K_MIN = 0.25
 BASE_W, BASE_H = 400.0, 378.0
 DONATE_URL = "https://paypal.me/NicolasDEROUSSEAUX"
 DONATE_LABEL = "Buy me a coffee"
-APP_VERSION = "1.0.6"
+APP_VERSION = "1.0.7"
+AUTO_TASK = "OpenPerf"
 GITHUB_REPO = "Verolelb/OpenPerf"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % GITHUB_REPO
 
@@ -130,6 +131,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} Go utilisés",
         "disk_info": "{pct} % · {free} libres",
         "pin": "Au premier plan",
+        "autostart": "Démarrage",
         "go": "Go",
         "units": ("o", "Ko", "Mo", "Go", "To"),
         "tray_toggle": "Afficher / masquer la fenêtre",
@@ -156,6 +158,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} GB used",
         "disk_info": "{pct}% · {free} free",
         "pin": "Always on top",
+        "autostart": "Startup",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "Show / hide window",
@@ -182,6 +185,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} GB verwendet",
         "disk_info": "{pct} % · {free} frei",
         "pin": "Immer im Vordergrund",
+        "autostart": "Autostart",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "Fenster anzeigen / ausblenden",
@@ -208,6 +212,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} GB usados",
         "disk_info": "{pct} % · {free} libres",
         "pin": "Siempre visible",
+        "autostart": "Inicio",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "Mostrar / ocultar ventana",
@@ -234,6 +239,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} GB usati",
         "disk_info": "{pct} % · {free} liberi",
         "pin": "Sempre in primo piano",
+        "autostart": "Avvio",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "Mostra / nascondi finestra",
@@ -260,6 +266,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} GB użyte",
         "disk_info": "{pct}% · {free} wolne",
         "pin": "Zawsze na wierzchu",
+        "autostart": "Autostart",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "Pokaż / ukryj okno",
@@ -286,6 +293,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} ГБ занято",
         "disk_info": "{pct} % · свободно {free}",
         "pin": "Поверх всех окон",
+        "autostart": "Автозапуск",
         "go": "ГБ",
         "units": ("Б", "КБ", "МБ", "ГБ", "ТБ"),
         "tray_toggle": "Показать / скрыть окно",
@@ -312,6 +320,7 @@ STRINGS = {
         "ram_sub": "已用 {0} / {1} GB",
         "disk_info": "{pct}% · 可用 {free}",
         "pin": "窗口置顶",
+        "autostart": "自启",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "显示 / 隐藏窗口",
@@ -338,6 +347,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} GB usados",
         "disk_info": "{pct}% · {free} livres",
         "pin": "Sempre visível",
+        "autostart": "Início",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "Mostrar / ocultar janela",
@@ -364,6 +374,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} GB gebruikt",
         "disk_info": "{pct}% · {free} vrij",
         "pin": "Altijd op voorgrond",
+        "autostart": "Opstart",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "Venster tonen / verbergen",
@@ -390,6 +401,7 @@ STRINGS = {
         "ram_sub": "{0} / {1} GB 使用中",
         "disk_info": "{pct}% · {free} 空き",
         "pin": "最前面に表示",
+        "autostart": "自動起動",
         "go": "GB",
         "units": ("B", "KB", "MB", "GB", "TB"),
         "tray_toggle": "ウィンドウを表示 / 非表示",
@@ -809,6 +821,39 @@ def quit_flag_path():
                         "OpenPerf", "quit.flag")
 
 
+def autostart_command():
+    if getattr(sys, "frozen", False):
+        return '"%s"' % os.path.abspath(sys.executable)
+    return '"%s" "%s"' % (sys.executable, os.path.abspath(__file__))
+
+
+def _schtasks(args):
+    try:
+        r = subprocess.run(["schtasks"] + args, capture_output=True,
+                           creationflags=0x08000000, timeout=15)
+        return r.returncode == 0
+    except Exception:
+        return False
+
+
+def is_autostart_enabled():
+    """True when the logon task OpenPerf exists."""
+    return _schtasks(["/query", "/tn", AUTO_TASK])
+
+
+def set_autostart(enabled):
+    """Add or remove a Windows logon task.
+
+    A task with highest privileges starts OpenPerf silently at logon, without
+    the administrator prompt that a Run key entry would show. The app itself
+    runs as administrator, so it can create the task.
+    """
+    if enabled:
+        return _schtasks(["/create", "/tn", AUTO_TASK, "/tr", autostart_command(),
+                          "/sc", "onlogon", "/rl", "HIGHEST", "/f"])
+    return _schtasks(["/delete", "/tn", AUTO_TASK, "/f"])
+
+
 def clear_stale_quit_flag():
     try:
         p = quit_flag_path()
@@ -916,6 +961,9 @@ class App:
         self._lang_rect = None
         self._lang_hover = False
         self._lang_menu = None
+        self._auto_rect = None
+        self._auto_hover = False
+        self.autostart = is_autostart_enabled()
         self._split_rect = None
         self._split_ctx = None
         self._split_hover = False
@@ -1148,22 +1196,24 @@ class App:
         over_link = self._in_rect(self._link_rect, e.x, e.y)
         over_pin = self._in_rect(self._pin_rect, e.x, e.y)
         over_lang = self._in_rect(self._lang_rect, e.x, e.y)
+        over_auto = self._in_rect(self._auto_rect, e.x, e.y)
         if over_grip:
             cur = "size_nw_se"
         elif over_split or self._split_drag:
             cur = "sb_v_double_arrow"
-        elif over_link or over_pin or over_lang:
+        elif over_link or over_pin or over_lang or over_auto:
             cur = "hand2"
         else:
             cur = ""
         if self.canvas.cget("cursor") != cur:
             self.canvas.configure(cursor=cur)
         if (over_link != self._link_hover or over_pin != self._pin_hover or
-                over_lang != self._lang_hover or
+                over_lang != self._lang_hover or over_auto != self._auto_hover or
                 (over_split and not self._split_hover)):
             self._link_hover = over_link
             self._pin_hover = over_pin
             self._lang_hover = over_lang
+            self._auto_hover = over_auto
             self._split_hover = over_split
             self.draw()
 
@@ -1184,6 +1234,14 @@ class App:
             self.toggle_pin()
         elif self._in_rect(self._lang_rect, e.x, e.y):
             self.open_lang_menu()
+        elif self._in_rect(self._auto_rect, e.x, e.y):
+            self.toggle_autostart()
+
+    def toggle_autostart(self):
+        want = not self.autostart
+        if set_autostart(want):
+            self.autostart = want
+            self.draw()
 
     def open_lang_menu(self):
         if not self._lang_rect:
@@ -1590,6 +1648,31 @@ class App:
                           fill=fg, font=self.f_small)
             self._lang_rect = (lg_x, ly1, lg_x + lw, ly1 + lh)
             left_limit = lg_x + lw + S(8)
+
+        # tiny startup toggle right of the language selector
+        self._auto_rect = None
+        a_label = T["autostart"]
+        aw = self.f_small.measure(a_label) + S(12)
+        ax = left_limit
+        if ax + aw <= clock_x1 - S(8):
+            ay1 = cy - lh / 2.0
+            if self.autostart:
+                fill = blend(CARD, ACCENT_CPU, 0.24)
+                outline = blend(CARD, ACCENT_CPU, 0.7)
+                fg = ACCENT_CPU
+            elif self._auto_hover:
+                fill = CARD
+                outline = blend(CARD, ACCENT_CPU, 0.6)
+                fg = ACCENT_CPU
+            else:
+                fill = CARD
+                outline = CARD_BORDER
+                fg = DIM
+            self._rr(ax, ay1, ax + aw, ay1 + lh, lh / 2.0, fill=fill, outline=outline)
+            c.create_text(ax + aw / 2.0, cy, text=a_label, anchor="center",
+                          fill=fg, font=self.f_small)
+            self._auto_rect = (ax, ay1, ax + aw, ay1 + lh)
+            left_limit = ax + aw + S(8)
 
         # update status or admin hint, left of the clock
         rx = px1 - S(10)
