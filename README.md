@@ -6,6 +6,12 @@
 
 ![OpenPerf screenshot](docs/screenshot.png)
 
+### Demo
+
+![OpenPerf demo](docs/demo.gif)
+
+[Watch the full demo video (31 s, MP4)](docs/demo.mp4)
+
 > **Windows 10 / 11 (64-bit) only.**
 
 ## Download
