@@ -73,13 +73,13 @@ The version number lives in `openperf.py` (`APP_VERSION`). `release.py` uses it 
 
 ## License
 
-OpenPerf is **free**. It uses the [PolyForm Noncommercial License 1.0.0](LICENSE).
+OpenPerf is **free and open source**, under the [GNU General Public License v3.0](LICENSE).
 
-- Use it for free for any personal or non-commercial purpose.
-- Share it and change it for non-commercial purposes.
-- You **cannot sell it** or use it in a commercial product or service.
+- Use it for any purpose, including commercial, for free.
+- Share it and change it as you like.
+- If you share it or a modified version, you must keep the same license and give the source code.
 
-See the [LICENSE](LICENSE) file for the full terms.
+The source code is this repository. See the [LICENSE](LICENSE) file for the full terms.
 
 ---
 

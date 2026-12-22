@@ -160,7 +160,8 @@ def publish():
             "Accept the administrator prompt (needed for the CPU temperature).\n"
             "- `OpenPerf-%s-setup.exe`: installer. Copies OpenPerf to your user folder and creates shortcuts.\n\n"
             "**License**\n\n"
-            "OpenPerf is free for personal and non-commercial use (PolyForm Noncommercial License 1.0.0, see LICENSE).\n\n"
+            "OpenPerf is free and open source, under the GNU General Public License v3.0 (see LICENSE). "
+            "You can use, share and change it; modified versions must stay under the same license and give the source code.\n\n"
             "OpenPerf checks this page on start and installs new versions automatically." % (ver, ver))
     rel = api("POST", "/repos/%s/%s/releases" % (OWNER, REPO), tok, data={
         "tag_name": tag, "target_commitish": "main", "name": "OpenPerf " + ver,
