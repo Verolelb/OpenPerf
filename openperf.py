@@ -47,11 +47,11 @@ HOT = "#ff6259"
 
 HIST_N = 60
 SAMPLE_PERIOD = 1.0
-K_MIN = 0.5
+K_MIN = 0.25
 BASE_W, BASE_H = 400.0, 378.0
 DONATE_URL = "https://paypal.me/NicolasDEROUSSEAUX"
 DONATE_LABEL = "Buy me a coffee"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.0.2"
 GITHUB_REPO = "Verolelb/OpenPerf"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % GITHUB_REPO
 
@@ -918,7 +918,9 @@ class App:
 
     # -- drawing helpers
     def S(self, v):
-        return int(round(v * self.s * self.k))
+        if v <= 0:
+            return 0
+        return max(1, int(round(v * self.s * self.k)))
 
     def _rr(self, x1, y1, x2, y2, r, **kw):
         r = max(0, min(r, (x2 - x1) / 2.0, (y2 - y1) / 2.0))
@@ -975,7 +977,11 @@ class App:
         sizes = {}
         for name, (normal, small) in FONT_SIZES.items():
             pt, wt = (small if compact else normal)
-            sz = max(4, int(round(pt * k))) if compact else pt
+            if compact:
+                # pixel sized fonts so that text keeps shrinking proportionally
+                sz = -max(3, int(round(pt * (96.0 / 72.0) * self.s * k)))
+            else:
+                sz = pt
             sizes[name] = (sz, wt)
         self.compact = compact
         if sizes != self._font_state:
@@ -1277,14 +1283,23 @@ class App:
 
         drives = snap["disk"]["drives"] if snap else []
         n_drv = max(1, len(drives))
-        try:
-            min_w = max(160, int(round(K_MIN * BASE_W * self.s)))
-            min_h = max(140, int(round(K_MIN * (BASE_H + 20 * (n_drv - 1)) * self.s)))
-            if (min_w, min_h) != self._min_size:
-                self._min_size = (min_w, min_h)
-                self.root.minsize(min_w, min_h)
-        except Exception:
-            pass
+        if getattr(self, "_min_n", None) != n_drv:
+            self._min_n = n_drv
+            save_k = self.k
+            self.k = K_MIN
+            self._apply_tier(True, K_MIN)
+            Sk = self.S
+            gapk = Sk(8)
+            disk_need = self._disk_min_compact() + (n_drv - 1) * Sk(20)
+            min_cols = 2 * self._card_min_compact() + self._net_min_compact() + 2 * gapk
+            mh = Sk(34) + Sk(8) + gapk + Sk(16) + disk_need + min_cols + max(2, Sk(2))
+            mw = max(96, int(round(BASE_W * self.s * K_MIN)))
+            self.k = save_k
+            try:
+                self._min_size = (mw, mh)
+                self.root.minsize(mw, mh)
+            except Exception:
+                pass
 
         normal = (W >= 520 * self.s - 1) and (H >= (464 + 26 * n_drv) * self.s - 1)
         compact = not normal
@@ -1423,8 +1438,8 @@ def main():
               disk_frac=cfg.get("disk_frac", 1.0))
     try:
         root.update_idletasks()
-        root.minsize(max(160, int(round(K_MIN * BASE_W * dpi))),
-                     max(140, int(round(K_MIN * BASE_H * dpi))))
+        root.minsize(max(96, int(round(K_MIN * BASE_W * dpi))),
+                     max(90, int(round(K_MIN * BASE_H * dpi))))
     except Exception:
         root.minsize(200, 180)
     root.protocol("WM_DELETE_WINDOW", app.on_close)
