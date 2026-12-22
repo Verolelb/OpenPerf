@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+build/
+build_setup/
+dist/
+release_files/
+*.spec
+*.old
+*.tmp
+.cloud-attachments/
+.freebuff/
+openperf_icon.png
+
+lib/lhm/*.xml
