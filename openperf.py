@@ -51,7 +51,7 @@ K_MIN = 0.5
 BASE_W, BASE_H = 400.0, 378.0
 DONATE_URL = "https://paypal.me/NicolasDEROUSSEAUX"
 DONATE_LABEL = "Buy me a coffee"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 GITHUB_REPO = "Verolelb/OpenPerf"
 UPDATE_API = "https://api.github.com/repos/%s/releases/latest" % GITHUB_REPO
 
@@ -665,8 +665,15 @@ class App:
             self.tray = pystray.Icon("OpenPerf", tray_image(64),
                                      T["tray_tip"] % APP_VERSION, menu)
             threading.Thread(target=self.tray.run, daemon=True).start()
-        except Exception:
+        except Exception as e:
             self.tray = None
+            try:
+                d = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "OpenPerf")
+                os.makedirs(d, exist_ok=True)
+                with open(os.path.join(d, "error.log"), "a", encoding="utf-8") as f:
+                    f.write("%s tray error: %r\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), e))
+            except Exception:
+                pass
 
     def _show_window(self):
         try:
