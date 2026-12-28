@@ -1,6 +1,6 @@
 # OpenPerf
 
-[![Buy me a coffee](https://img.shields.io/badge/%E2%99%A5%20Buy%20me%20a%20coffee-PayPal-58a6ff?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/NicolasDEROUSSEAUX)
+[![Support me on Ko-fi](https://img.shields.io/badge/%E2%98%95%20Support%20me%20on%20Ko--fi-72a4f2?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/Y1S32DARR7)
 
 **A small, good-looking performance monitor for Windows.** CPU, GPU, RAM, network, disks and temperatures, all in one compact window you can resize down to a tiny overlay.
 
@@ -83,4 +83,4 @@ The source code is this repository. See the [LICENSE](LICENSE) file for the full
 
 ---
 
-*If you like OpenPerf, you can support it: use the **Buy me a coffee** badge at the top of this page, or the coffee link at the bottom of the app window.*
+*If you like OpenPerf, you can support it: use the **Support me on Ko-fi** badge at the top of this page, or the Ko-fi link at the bottom of the app window.*
